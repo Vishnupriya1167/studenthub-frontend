@@ -1,13 +1,17 @@
-require("dotenv").config();
 const http = require("http");
 const mysql = require("mysql2");
+require("dotenv").config();
+const fs = require("fs");
 
 const db = mysql.createConnection({
   host: process.env.DB_HOST,
   user: process.env.DB_USER,
   password: process.env.DB_PASSWORD,
   database: process.env.DB_NAME,
-  port: process.env.DB_PORT,
+  port: Number(process.env.DB_PORT),
+  ssl: {
+    ca: fs.readFileSync(__dirname + "/isrgrootx1.pem"),
+  },
 });
 
 db.connect((err) => {
@@ -20,7 +24,16 @@ db.connect((err) => {
 });
 
 const server = http.createServer((req, res) => {
-  res.setHeader("Access-Control-Allow-Origin", "http://localhost:5173");
+  const allowedOrigins = [
+    "http://localhost:5173",
+    "https://studenthub-frontend.vercel.app",
+  ];
+
+  const origin = req.headers.origin;
+
+  if (allowedOrigins.includes(origin)) {
+    res.setHeader("Access-Control-Allow-Origin", origin);
+  }
 
   res.setHeader(
     "Access-Control-Allow-Methods",
@@ -114,6 +127,8 @@ const server = http.createServer((req, res) => {
   }
 });
 
-server.listen(5000, () => {
-  console.log("Server running on port 5000");
+const PORT = process.env.PORT || 5000;
+
+server.listen(PORT, "0.0.0.0", () => {
+  console.log(`Server running on port ${PORT}`);
 });
