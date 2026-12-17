@@ -20,6 +20,11 @@ const db = mysql.createPool({
   idleTimeout: 60000,
   queueLimit: 0,
 });
+db.on("connection", (connection) => {
+  connection.on("error", (err) => {
+    console.error("Database connection error:", err.code);
+  });
+});
 
 db.getConnection((err, connection) => {
   if (err) {
