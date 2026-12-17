@@ -135,6 +135,23 @@ const server = http.createServer((req, res) => {
         },
       );
     });
+  } else if (req.method === "DELETE" && pathname.startsWith("/students/")) {
+    const id = pathname.split("/")[2];
+
+    db.query("DELETE FROM students WHERE id = ?", [id], (err, result) => {
+      if (err) {
+        res.writeHead(500, { "Content-Type": "application/json" });
+        return res.end(JSON.stringify({ error: "Delete failed" }));
+      }
+
+      if (result.affectedRows === 0) {
+        res.writeHead(404, { "Content-Type": "application/json" });
+        return res.end(JSON.stringify({ error: "Student not found" }));
+      }
+
+      res.writeHead(200, { "Content-Type": "application/json" });
+      res.end(JSON.stringify({ message: "Student deleted successfully!" }));
+    });
   } else {
     res.writeHead(404);
     res.end("Route not found");

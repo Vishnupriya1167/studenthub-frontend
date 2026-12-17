@@ -14,7 +14,7 @@ function App() {
   const [editedName, setEditedName] = useState("");
 
   useEffect(() => {
-    fetch("http://localhost:5000/students")
+    fetch("https://studenthub-backend-306i.onrender.com/students")
       .then((response) => response.json())
       .then((data) => setStudents(data))
       .catch((error) => console.log(error));
@@ -36,11 +36,14 @@ function App() {
     }
 
     try {
-      const response = await fetch("http://localhost:5000/students", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, email, course }),
-      });
+      const response = await fetch(
+        "https://studenthub-backend-306i.onrender.com/students",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ name, email, course }),
+        },
+      );
 
       const data = await response.json();
 
@@ -75,7 +78,7 @@ function App() {
 
     try {
       const response = await fetch(
-        `http://localhost:5000/students/${student.id}`,
+        `https://studenthub-backend-306i.onrender.com/students/${student.id}`,
         {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
@@ -108,7 +111,7 @@ function App() {
 
     try {
       const response = await fetch(
-        `http://localhost:5000/students/${student.id}`,
+        `https://studenthub-backend-306i.onrender.com/students/${student.id}`,
         { method: "DELETE" },
       );
 
