@@ -24,6 +24,7 @@ db.connect((err) => {
 });
 
 const server = http.createServer((req, res) => {
+  const pathname = new URL(req.url, "http://localhost").pathname;
   const allowedOrigins = [
     "http://localhost:5173",
     "https://studenthub-frontend.vercel.app",
@@ -47,7 +48,7 @@ const server = http.createServer((req, res) => {
     return res.end();
   }
 
-  if (req.method === "GET" && req.url === "/students") {
+  if (req.method === "GET" && pathname === "/students") {
     db.query("SELECT * FROM students", (err, results) => {
       if (err) {
         res.writeHead(500);
@@ -60,7 +61,7 @@ const server = http.createServer((req, res) => {
 
       res.end(JSON.stringify(results));
     });
-  } else if (req.method === "POST" && req.url === "/students") {
+  } else if (req.method === "POST" && pathname === "/students") {
     let body = "";
 
     req.on("data", (chunk) => {
@@ -91,8 +92,8 @@ const server = http.createServer((req, res) => {
         },
       );
     });
-  } else if (req.method === "PUT" && req.url.startsWith("/students/")) {
-    const id = req.url.split("/")[2];
+  } else if (req.method === "PUT" && pathname.startsWith("/students/")) {
+    const id = pathname.split("/")[2];
     let body = "";
 
     req.on("data", (chunk) => {
